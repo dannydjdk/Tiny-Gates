@@ -1,11 +1,9 @@
 package com.dannyandson.tinygates.blocks;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -15,15 +13,8 @@ import org.jspecify.annotations.Nullable;
 
 public class ClockBlock extends AbstractGateBlock {
 
-    public static final MapCodec<ClockBlock> CODEC = simpleCodec(ClockBlock::new);
-
     public ClockBlock(Properties props) {
         super(props);
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec() {
-        return CODEC;
     }
 
     @Override

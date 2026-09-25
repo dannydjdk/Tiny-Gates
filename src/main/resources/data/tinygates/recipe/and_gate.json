@@ -1,4 +1,7 @@
 {
+  "neoforge:conditions": [
+    { "type": "neoforge:mod_loaded", "modid": "tinyredstone" }
+  ],
   "type": "minecraft:crafting_shaped",
   "pattern": [
     "TTT",

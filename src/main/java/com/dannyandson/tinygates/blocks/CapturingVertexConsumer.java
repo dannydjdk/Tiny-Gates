@@ -1,7 +1,10 @@
 package com.dannyandson.tinygates.blocks;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -57,6 +60,12 @@ public class CapturingVertexConsumer implements VertexConsumer {
     }
 
     @Override
+    public VertexConsumer setUv3(float u, float v) {
+        // Sheeted decal UVs — not used for geometry capture
+        return this;
+    }
+
+    @Override
     public VertexConsumer setNormal(float x, float y, float z) {
         current.nx = x; current.ny = y; current.nz = z;
         return this;
@@ -77,6 +86,33 @@ public class CapturingVertexConsumer implements VertexConsumer {
                     .setUv2(vertex.lightU, vertex.lightV)
                     .setNormal(vertex.nx, vertex.ny, vertex.nz);
         }
+    }
+
+    /**
+     * Replay for the block-breaking crack overlay.
+     **/
+    public static void replayCrumbling(VertexConsumer consumer, PoseStack.Pose pose, List<CachedVertex> vertices) {
+        for (int i = 0; i + 3 < vertices.size(); i += 4) {
+            CachedVertex v0 = vertices.get(i), v2 = vertices.get(i + 2);
+            Vector3f normal = quadNormal(v0, vertices.get(i + 1), v2);
+            if (normal == null) normal = quadNormal(v0, v2, vertices.get(i + 3));
+            if (normal == null) normal = new Vector3f(0, 1, 0);
+            for (int j = 0; j < 4; j++) {
+                CachedVertex v = vertices.get(i + j);
+                consumer.addVertex(pose, v.x, v.y, v.z)
+                        .setColor(-1)
+                        .setUv(0, 0)
+                        .setUv1(0, 10)
+                        .setUv2(v.lightU, v.lightV)
+                        .setNormal(pose, normal.x, normal.y, normal.z);
+            }
+        }
+    }
+
+    // Outward normal of a CCW front face (a->b->c), or null if the triangle is degenerate.
+    private static @Nullable Vector3f quadNormal(CachedVertex a, CachedVertex b, CachedVertex c) {
+        Vector3f n = new Vector3f(b.x - a.x, b.y - a.y, b.z - a.z).cross(c.x - a.x, c.y - a.y, c.z - a.z);
+        return n.lengthSquared() < 1.0E-12f ? null : n.normalize();
     }
 
     static final class CachedVertex {

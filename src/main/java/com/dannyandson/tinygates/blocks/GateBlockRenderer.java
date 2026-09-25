@@ -4,21 +4,27 @@ import com.dannyandson.tinygates.RenderHelper;
 import com.dannyandson.tinygates.TinyGates;
 import com.dannyandson.tinygates.setup.ModRegistration;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 
 import static net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS;
 import static net.minecraft.core.Direction.*;
@@ -61,35 +67,35 @@ public class GateBlockRenderer implements BlockEntityRenderer<AbstractGateBlockE
         switch (facing)
         {
             case UP:
-                matrixStack.mulPose(Axis.XP.rotationDegrees(180));
+                matrixStack.rotate(Axis.XP.rotationDegrees(180));
                 matrixStack.translate(0,-1,-1);
                 break;
             case NORTH:
-                matrixStack.mulPose(Axis.XP.rotationDegrees(90));
+                matrixStack.rotate(Axis.XP.rotationDegrees(90));
                 matrixStack.translate(0,0,-1);
                 break;
             case EAST:
-                matrixStack.mulPose(Axis.ZP.rotationDegrees(90));
+                matrixStack.rotate(Axis.ZP.rotationDegrees(90));
                 matrixStack.translate(0,-1,0);
                 break;
             case SOUTH:
-                matrixStack.mulPose(Axis.XP.rotationDegrees(-90));
+                matrixStack.rotate(Axis.XP.rotationDegrees(-90));
                 matrixStack.translate(0,-1,0);
                 break;
             case WEST:
-                matrixStack.mulPose(Axis.ZP.rotationDegrees(-90));
+                matrixStack.rotate(Axis.ZP.rotationDegrees(-90));
                 matrixStack.translate(-1,0,0);
                 break;
         }
 
         if ((gateDirection==UP&&facing==NORTH) || (gateDirection==NORTH&&facing==DOWN)  || (gateDirection==NORTH&&facing==WEST) || (gateDirection==SOUTH&&facing==UP)||(facing==EAST&&gateDirection==NORTH)||(facing==SOUTH&&gateDirection==DOWN)) {
-            matrixStack.mulPose(Axis.YP.rotationDegrees(180));
+            matrixStack.rotate(Axis.YP.rotationDegrees(180));
             matrixStack.translate(-1, 0, -1);
         }else if (gateDirection==EAST||(facing==EAST&&gateDirection==UP)||(facing==WEST&&gateDirection==DOWN)){
-            matrixStack.mulPose(Axis.YP.rotationDegrees(90));
+            matrixStack.rotate(Axis.YP.rotationDegrees(90));
             matrixStack.translate(-1,0,0);
         }else if (gateDirection==WEST||(facing==EAST&&gateDirection==DOWN||(facing==WEST&&gateDirection==UP))) {
-            matrixStack.mulPose(Axis.YP.rotationDegrees(270));
+            matrixStack.rotate(Axis.YP.rotationDegrees(270));
             matrixStack.translate(0, 0, -1);
         }
 
@@ -98,27 +104,27 @@ public class GateBlockRenderer implements BlockEntityRenderer<AbstractGateBlockE
         int color = 0xFFFFFFFF;
 
         matrixStack.pushPose();
-        matrixStack.mulPose(Axis.XP.rotationDegrees(270));
+        matrixStack.rotate(Axis.XP.rotationDegrees(270));
         matrixStack.translate(0, -1, 0.125);
         RenderHelper.drawRectangle(capture, matrixStack, 0, 1, 0, 1, sprite_top.getU1(), sprite_top.getU0(), sprite_top.getV0(), sprite_top.getV1(), state.lightCoords, color, 1.0f);
 
-        matrixStack.mulPose(Axis.XP.rotationDegrees(90));
+        matrixStack.rotate(Axis.XP.rotationDegrees(90));
         matrixStack.translate(0, -0.125, 0);
         RenderHelper.drawRectangle(capture, matrixStack, 0, 1, 0, .125f, sprite, state.lightCoords, 1.0f);
 
-        matrixStack.mulPose(Axis.YP.rotationDegrees(90));
+        matrixStack.rotate(Axis.YP.rotationDegrees(90));
         matrixStack.translate(0, 0, 1);
         RenderHelper.drawRectangle(capture, matrixStack, 0, 1, 0, .125f, sprite, state.lightCoords, 1.0f);
 
-        matrixStack.mulPose(Axis.YP.rotationDegrees(90));
+        matrixStack.rotate(Axis.YP.rotationDegrees(90));
         matrixStack.translate(0, 0, 1);
         RenderHelper.drawRectangle(capture, matrixStack, 0, 1, 0, .125f, sprite, state.lightCoords, 1.0f);
 
-        matrixStack.mulPose(Axis.YP.rotationDegrees(90));
+        matrixStack.rotate(Axis.YP.rotationDegrees(90));
         matrixStack.translate(0, 0, 1);
         RenderHelper.drawRectangle(capture, matrixStack, 0, 1, 0, .125f, sprite, state.lightCoords, 1.0f);
 
-        matrixStack.mulPose(Axis.XP.rotationDegrees(90));
+        matrixStack.rotate(Axis.XP.rotationDegrees(90));
         matrixStack.translate(0, -1, 0);
         RenderHelper.drawRectangle(capture, matrixStack, 0, 1, 0, 1, sprite, state.lightCoords, 1.0f);
 
@@ -128,5 +134,17 @@ public class GateBlockRenderer implements BlockEntityRenderer<AbstractGateBlockE
 
         collector.submitCustomGeometry(poseStack, RenderTypes.entityCutoutCull(LOCATION_BLOCKS),
                 (pose, consumer) -> CapturingVertexConsumer.replay(consumer, pose.pose(), capture.getVertices()));
+
+        // Block-breaking cracks.
+        if (state.breakProgress != null) {
+            ModelFeatureRenderer.CrumblingOverlay crumbling = state.breakProgress;
+            // Crumbling blends, so custom geometry lands in the translucent phase (OIT phase when enabled).
+            List<RenderType> destroyTypes = Minecraft.getInstance().gameRenderer.useImprovedTransparency()
+                    ? ModelBakery.DESTROY_TYPES_OIT : ModelBakery.DESTROY_TYPES;
+            collector.submitCustomGeometry(poseStack, destroyTypes.get(crumbling.progress()), (pose, consumer) -> {
+                VertexConsumer decal = new SheetedDecalTextureGenerator(consumer, crumbling.cameraPose(), 1.0F);
+                CapturingVertexConsumer.replayCrumbling(decal, pose, capture.getVertices());
+            });
+        }
     }
 }

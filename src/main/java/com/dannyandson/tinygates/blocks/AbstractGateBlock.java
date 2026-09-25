@@ -3,6 +3,7 @@ package com.dannyandson.tinygates.blocks;
 import com.dannyandson.tinygates.setup.ModRegistration;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -73,7 +74,7 @@ public abstract class AbstractGateBlock extends BaseEntityBlock {
     }
 
     @Override
-    public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
+    protected boolean shouldRedstoneWireConnectTo(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
         if (direction != null)
             return canConnectRedstone(getSideFromDirection(direction.getOpposite(), state));
         return true;
@@ -119,8 +120,8 @@ public abstract class AbstractGateBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected void spawnDestroyParticles(Level p_152422_, Player p_152423_, BlockPos p_152424_, BlockState p_152425_) {
-        super.spawnDestroyParticles(p_152422_, p_152423_, p_152424_, Blocks.IRON_BLOCK.defaultBlockState());
+    public void spawnDestroyByEntityParticles(Level p_152422_, @Nullable Entity p_152423_, BlockPos p_152424_, BlockState p_152425_) {
+        super.spawnDestroyByEntityParticles(p_152422_, p_152423_, p_152424_, Blocks.IRON_BLOCK.defaultBlockState());
     }
 
     @Override
