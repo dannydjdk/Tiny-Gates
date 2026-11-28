@@ -2,7 +2,7 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.141'
+    id 'net.neoforged.moddev' version '2.0.149'
 }
 
 version = mod_version
@@ -54,13 +54,10 @@ repositories {
 }
 
 dependencies {
-    //implementation "curse.maven:tiny-redstone-453746:7942270"
-    implementation("com.dannyandson.tinyredstone:Tiny-Redstone:26.1-7.0.5") {
-        transitive = false
-    }
+    implementation "curse.maven:tiny-redstone-453746:9603040"
 
-    implementation "curse.maven:jade-324717:7817285"
-    implementation "curse.maven:jei-238222:7920926"
+    implementation "curse.maven:jade-324717:9156414"
+    implementation "curse.maven:jei-238222:9193052"
 }
 
 def resourceTargets = ['META-INF/neoforge.mods.toml', 'pack.mcmeta']
